@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="./CSS/index.css" >
+<title>Todo List</title>
+</head>
+<body>  
+    
+    <div class="form-container" >
+        <span>Title: </span><input type="text" name="title" id="title" />
+        <br/>
+        <span>Status</span>:</span>
+            <select id="status">
+                <option value="0">Not done</option>
+                <option value="1"> Done</option>
+            </select>
+        <br/>
+        
+        <button onclick="SaveData()" >
+            Save
+        </button>
+    </div>
+   <table border="1" >
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Date time</th>
+            <th class="text-center">Actions</th>
+        </tr>
+    </thead>
+    <tbody id="dataTable" >
+
+    </tbody>
+   </table>
+
+
+<script type="text/javascript"  src="./Scripts/index.js"   ></script>
+
+<script type="text/javascript"    >
+
+
+  function loadData(){
+
+        getAllTodos().then(resp => 
+            {
+
+                let table = document.getElementById("dataTable");
+                table.innerHTML = "";
+
+                resp.map((td,i) => {
+
+
+                    table.innerHTML += `    <tr>
+                                                <td class="text-center">${i+1}</td>
+                                                <td>${td.title}</td>
+                                                <td class="text-center">${td.status ? "Done" : "Not Done"}</td>
+                                                <td>${new Date(td.creationDate).toLocaleString()}</td> <td class="text-center">
+                                                <button onclick="EditData(${td.id})">Edit</button>
+                                                <button onclick="DeleteData(${td.id})">Delete</button>               
+                                                </td>
+                                        </tr>`;
+
+                });
+                    
+            }
+        );
+
+   }
+
+   loadData();
+    
+
+    var editRow = false;
+    var Id = 0;
+
+    function SaveData() {
+
+
+        if(!document.getElementById("title").value){
+            alert("Please enter a valid value in Item field!");
+            return;
+        }
+
+       let currentTime = new Date(); 
+
+       if(!editRow) {
+            let title = document.getElementById("title").value;
+            let status = parseInt(document.getElementById("status").value);
+            createTodo({
+                id: 0,
+                title: title,
+                creationDate: currentTime,
+                status: status
+            }).then(resp => {
+                if(resp){
+                    loadData();
+                    resetForm();
+                }
+            });
+
+
+        }
+       else {
+        let title = document.getElementById("title").value;
+        let status = parseFloat(document.getElementById("status").value);
+        updateTodo(Id, {
+                id: Id,
+                title: title,
+                creationDate: currentTime,
+                status: status
+            }).then(resp => {
+                if(resp){
+                    editRow = false; 
+                    loadData();
+                    resetForm();
+                }
+            });
+
+       }
+    
+    }
+
+
+    function DeleteData(id) {
+
+
+        if(confirm("Delete this item?")){
+
+          deleteTodo(id).then(resp =>{
+            loadData();
+          });
+
+        }
+
+    }
+
+    function EditData(id) {
+
+        getTodoById(id).then(resp => {
+            Id = resp.id;
+            const currentTitle = resp.title; 
+            const currentStatus = resp.status;
+            document.getElementById("title").value = currentTitle;
+            document.getElementById("status").value = (currentStatus === "Done" ? "1" : "0");
+            editRow = true; 
+        });
+
+    }
+
+    function resetForm() {
+
+        document.getElementById("title").value = "";
+        document.getElementById("status").value = 0;
+
+    }
+
+</script>
+
+
+
+</body>
+</html>
